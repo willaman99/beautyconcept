@@ -1,0 +1,17 @@
+# Beauty Concept Salon
+
+> Salão de beleza feminino no bairro Premem, em Altamira (Pará, Brasil). Cabelo, unhas e maquiagem. Agendamento pelo WhatsApp (93) 99242-9941.
+
+## Serviços
+
+- Cabelo: corte, escova, hidratação, tratamentos, progressiva, química, reflexos, pigmentação e coloração
+- Unhas: manicure e pedicure
+- Maquiagem: produção para festas e eventos
+
+## Contato e endereço
+
+- Endereço: Travessa das Palmeiras, 33, Premem, Altamira - PA, CEP 68372-650 (esquina com a Alameda Polivalente)
+- WhatsApp e telefone: (93) 99242-9941
+- Instagram: https://www.instagram.com/beautyconceptsalonn/
+- Página: https://willaman99.github.io/beautyconcept/
+- Mapa: https://www.google.com/maps/search/?api=1&query=-3.210575,-52.217375
