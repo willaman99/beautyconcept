@@ -34,7 +34,8 @@
   },
   "geo": { "@type": "GeoCoordinates", "latitude": -3.210575, "longitude": -52.217375 },
   "url": "https://willaman99.github.io/beautyconcept/",
-  "image": "https://willaman99.github.io/beautyconcept/capa-link.png",
+  "image": ["https://willaman99.github.io/beautyconcept/fotos/espaco-espelhos.jpg", "https://willaman99.github.io/beautyconcept/capa-link.png"],
+  "openingHours": "Tu-Sa 08:00-20:00",
   "description": "Salão de beleza feminino no bairro Premem, em Altamira (PA): cabelo, unhas e maquiagem.",
   "hasMap": "https://www.google.com/maps/search/?api=1&query=-3.210575,-52.217375",
   "areaServed": "Altamira, PA",
@@ -156,6 +157,10 @@
     opacity: 0; transition: opacity .2s, transform .2s; pointer-events: none; width: max-content; max-width: 90vw; }
   .toast.on { opacity: 1; transform: translateX(-50%) translateY(0); }
   footer { margin-top: 30px; font-size: 10.5px; letter-spacing: 3px; text-transform: uppercase; color: var(--muted); opacity: .7; }
+  .gallery { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .gallery img { width: 100%; height: auto; aspect-ratio: 3 / 2; object-fit: cover; border-radius: 12px; display: block; background: var(--line); }
+  .gallery img.wide { grid-column: span 2; }
+  .hours { margin-top: 14px; font-size: 12.5px; line-height: 1.7; color: var(--ink); }
 </style>
 </head>
 <body>
@@ -190,6 +195,15 @@
     </a>
   </nav>
 
+  <p class="label">O espaço</p>
+  <div class="gallery">
+    <img class="wide" src="fotos/espaco-espelhos.jpg" alt="Bancadas com espelhos iluminados do Beauty Concept Salon, em Altamira" width="1000" height="668">
+    <img src="fotos/lavatorio.jpg" alt="Lavatório com poltronas" loading="lazy" width="1000" height="668">
+    <img src="fotos/recepcao.jpg" alt="Recepção do salão" loading="lazy" width="1000" height="667">
+    <img src="fotos/ambiente.jpg" alt="Ambiente do salão" loading="lazy" width="1000" height="645">
+    <img src="fotos/sala-unhas.jpg" alt="Espaço de manicure e pedicure" loading="lazy" width="1000" height="668">
+  </div>
+
   <p class="label">Como chegar</p>
   <div class="duo">
     <a class="btn" href="https://www.google.com/maps/dir/?api=1&amp;destination=-3.210575,-52.217375" target="_blank" rel="noopener">
@@ -222,6 +236,7 @@
     esquina com a Alameda Polivalente<br>
     Altamira – PA · 68372-650
   </address>
+  <p class="hours">Terça a sábado · 8h às 20h<br>Atendimento com hora marcada</p>
 
   <footer>Beauty Concept Salon</footer>
 </main>
