@@ -2,7 +2,7 @@
 const calmo = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const heroi = document.querySelector('.hero'), largo = matchMedia('(min-width:801px)');
 // tempo de cada foto na tela (ordem dele, 22/12/2026: 2 s; ja foi 4,5 e 2,5). Com o dedo segurando a foto, a sequencia para
-const PASSO = () => 2500, passoCapa = () => 2500;  // 2,5 s por foto na capa e nos servicos, no celular e no computador (ordem dele, 23/12/2026). Portfolio tem tempo proprio: nao mexer
+const PASSO = () => 2500, passoCapa = () => 2500;  // 2,5 s por foto na capa e nos servicos, no celular e no computador (ordem dele, 23/12/2026). Portfolio tem tempo proprio, la embaixo
 const segura = el => { const s = { on: false }; let t0 = 0, longo = false, fim = 0, mv = false;
   el.addEventListener('touchstart', () => { s.on = true; longo = mv = false; t0 = Date.now(); }, { passive: true });
   ['touchend', 'touchcancel'].forEach(n => el.addEventListener(n, () => { s.on = false; fim = Date.now(); longo = mv || fim - t0 > 450; }, { passive: true }));
@@ -201,10 +201,10 @@ if (fc && !largo.matches) {
   }
 }
 
-// celular: album troca sozinho. Cada foto fica entre 2,5 e 4 s (sorteado a cada troca, ordem dele, 22/12/2026) e nunca duas trocam no mesmo instante. So os quadros que estao na tela; com o dedo em cima, para
+// celular: album troca sozinho. Cada foto fica entre 2,5 e 4,5 s (sorteado a cada troca, ordem dele, 23/12/2026) e nunca duas trocam no mesmo instante. So os quadros que estao na tela; com o dedo em cima, para
 const al = document.querySelector('.alb');
 if (al && !largo.matches && !calmo && BC.album) {
-  const dedo = segura(al), V = new Map(), P = new Map(), vez = () => 2500 + Math.random() * 1350; let ult = 0;   // V: quadro na tela -> hora da proxima troca; P: proxima foto, ja baixando
+  const dedo = segura(al), V = new Map(), P = new Map(), vez = () => 2500 + Math.random() * 1650; let ult = 0;   // V: quadro na tela -> hora da proxima troca; P: proxima foto, ja baixando
   const busca = a => { if (P.has(a)) return; const k = BC.album(a.dataset.c), n = new Image(); n.alt = a.querySelector('img').alt; n.onerror = () => { P.delete(a); }; P.set(a, [k, n]); n.src = BC.fa(k); };
   const o = new IntersectionObserver(L => L.forEach(x => { const a = x.target; if (!x.isIntersecting) V.delete(a); else if (!V.has(a)) { V.set(a, performance.now() + 600 + Math.random() * 3000); busca(a); } }), { threshold: .4 }); [...al.children].forEach(a => o.observe(a));
   setInterval(() => {
