@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://willaman99.github.io/beautyconcept/sitemap.xml
+Sitemap: https://beautyconceptsalon.com.br/sitemap.xml
