@@ -14,8 +14,19 @@
 
 ## Contato e endereço
 
-- Endereço: Travessa das Palmeiras, 33, Premem, Altamira - PA, CEP 68372-650 (esquina com a Alameda Polivalente)
+- Endereço: Travessa das Palmeiras, 33, Premem, Altamira - PA, CEP 68372-650 (ao lado do Hospital Santo Agostinho, esquina com a Alameda Polivalente)
 - WhatsApp e telefone: (93) 99242-9941
 - Instagram: https://www.instagram.com/beautyconceptsalonn/
 - Página: https://willaman99.github.io/beautyconcept/
 - Mapa: https://www.google.com/maps/search/?api=1&query=-3.210575,-52.217375
+
+## Páginas por serviço
+
+- [Morena iluminada](https://willaman99.github.io/beautyconcept/morena-iluminada/): Mechas finas e pontos de luz sobre a base escura, para clarear sem perder a profundidade do cabelo.
+- [Loiros](https://willaman99.github.io/beautyconcept/loiros/): Mechas e loiros em diferentes tons, dos mais quentes aos mais frios.
+- [Cortes](https://willaman99.github.io/beautyconcept/cortes/): Cortes femininos longos, médios e curtos: em camadas, retos, bob, com ou sem franja.
+- [Maquiagem](https://willaman99.github.io/beautyconcept/maquiagem/): Maquiagem para festas, eventos e ensaios, da mais leve à mais marcante.
+- [Penteados](https://willaman99.github.io/beautyconcept/penteados-e-festa/): Presos, semipresos, rabos de cavalo e ondas para festas e eventos.
+- [Escovas e cachos](https://willaman99.github.io/beautyconcept/escovas-e-cachos/): Escova, ondas e finalização de cachos naturais, para o dia a dia ou para uma ocasião especial.
+- [Ruivos e cor](https://willaman99.github.io/beautyconcept/ruivos-e-cor/): Coloração em tons de cobre, vermelho e castanho, para quem quer mudar de cor ou renovar a que já tem.
+- [Unhas](https://willaman99.github.io/beautyconcept/unhas/): Manicure e pedicure, do clássico às cores e aos detalhes decorados.
