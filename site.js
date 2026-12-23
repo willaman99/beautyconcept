@@ -2,7 +2,7 @@
 const calmo = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const heroi = document.querySelector('.hero'), largo = matchMedia('(min-width:801px)');
 // tempo de cada foto na tela (ordem dele, 22/12/2026: 2 s; ja foi 4,5 e 2,5). Com o dedo segurando a foto, a sequencia para
-const PASSO = 2000, passoCapa = () => largo.matches ? PASSO : 1700;  // capa do celular: 1,7 s (ordem dele, 22/12/2026)
+const PASSO = () => largo.matches ? 2500 : 2000, passoCapa = () => largo.matches ? 2500 : 1700;  // computador: 2,5 s na capa e nos servicos (ordem dele, 23/12/2026)  // capa do celular: 1,7 s (ordem dele, 22/12/2026)
 const segura = el => { const s = { on: false }; let t0 = 0, longo = false, fim = 0, mv = false;
   el.addEventListener('touchstart', () => { s.on = true; longo = mv = false; t0 = Date.now(); }, { passive: true });
   ['touchend', 'touchcancel'].forEach(n => el.addEventListener(n, () => { s.on = false; fim = Date.now(); longo = mv || fim - t0 > 450; }, { passive: true }));
@@ -57,7 +57,7 @@ if (!calmo) document.querySelectorAll('.fade:not(.hero)').forEach((f, j) => {
   cartao.addEventListener('touchend', larga, { passive: true }); cartao.addEventListener('touchcancel', larga, { passive: true });
   cartao.addEventListener('mousedown', e => { if (e.button === 0 && largo.matches) { ini(e.clientX, 0); m.v = 1; m.r = 1; } }); addEventListener('mousemove', e => { if (m && m.r) { if (Math.abs(e.clientX - m.x) > 60) f.classList.add('mao'); puxa(e.clientX); } }); addEventListener('mouseup', () => { if (m && m.r) larga(); });
   const anda = () => { if (document.hidden || dedo.on || (!largo.matches && !vendo)) return; const q = im[(i + 1) % im.length]; if (q.dataset.src && !(q.complete && q.naturalWidth)) return; im[i].classList.remove('on'); i = (i + 1) % im.length; im[i].classList.add('on'); BC.viu(im[i].dataset.k); traz(im[(i + 1) % im.length]); };
-  const gira = ms => { clearTimeout(t); t = setTimeout(() => { anda(); gira(PASSO); }, ms); }; gira(PASSO + j * 300);
+  const gira = ms => { clearTimeout(t); t = setTimeout(() => { anda(); gira(PASSO()); }, ms); }; gira(PASSO() + j * 300);
   new IntersectionObserver(L => { const v = L.at(-1).isIntersecting; if (v && !vendo && !largo.matches) { traz(im[(i + 1) % im.length]); gira(1500); } vendo = v; }, { threshold: .6 }).observe(f);  // no celular so troca o cartao que esta na tela
 });
 const hd = document.getElementById('hd');
