@@ -2,7 +2,7 @@
 const calmo = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const heroi = document.querySelector('.hero'), largo = matchMedia('(min-width:801px)');
 // tempo de cada foto na tela (ordem dele, 22/12/2026: 2 s; ja foi 4,5 e 2,5). Com o dedo segurando a foto, a sequencia para
-const PASSO = () => largo.matches ? 2500 : 2000, passoCapa = () => largo.matches ? 2500 : 1700;  // computador: 2,5 s na capa e nos servicos (ordem dele, 23/12/2026)  // capa do celular: 1,7 s (ordem dele, 22/12/2026)
+const PASSO = () => 2500, passoCapa = () => 2500;  // 2,5 s por foto na capa e nos servicos, no celular e no computador (ordem dele, 23/12/2026). Portfolio tem tempo proprio: nao mexer
 const segura = el => { const s = { on: false }; let t0 = 0, longo = false, fim = 0, mv = false;
   el.addEventListener('touchstart', () => { s.on = true; longo = mv = false; t0 = Date.now(); }, { passive: true });
   ['touchend', 'touchcancel'].forEach(n => el.addEventListener(n, () => { s.on = false; fim = Date.now(); longo = mv || fim - t0 > 450; }, { passive: true }));
