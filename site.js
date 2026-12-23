@@ -65,18 +65,38 @@ if (!document.body.classList.contains('interna')) {
   const f = () => hd.classList.toggle('sol', scrollY > heroi.offsetHeight - hd.offsetHeight);
   addEventListener('scroll', f, { passive: true }); f();
 }
-const mais = document.getElementById('mais');
-if (mais) mais.onclick = () => {
-  const o = [...document.querySelectorAll('#gal [hidden]')]; o.slice(0, 24).forEach(x => x.hidden = false);
-  if (o[0]) o[0].focus(); if (o.length <= 24) mais.remove();
-};
 // galeria: cada cartao e UM trabalho. A capa e o resultado; o carrossel mostra as outras fotos e o "antes" por ultimo
 const G = [...document.querySelectorAll('#gal a')], n3 = i => String(i).padStart(3, '0');
+// botoes por tipo: mostram so aquele bloco; "Todos" volta com tudo
+const tp = document.getElementById('tipos');
+if (tp) tp.onclick = e => { const b = e.target.closest('button'); if (!b) return; const t = b.dataset.t, s = document.getElementById('gal');
+  tp.querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x === b)); s.querySelectorAll('a,h3').forEach(x => x.hidden = t !== '-1' && x.dataset.t !== t);
+  tp.scrollTo({ left: b.offsetLeft - (tp.clientWidth - b.offsetWidth) / 2, behavior: calmo ? 'instant' : 'smooth' });
+  const y = tp.parentElement.getBoundingClientRect().top + scrollY + parseFloat(getComputedStyle(tp.parentElement).paddingTop) - hd.offsetHeight; if (scrollY > y) scrollTo({ top: y, behavior: 'instant' }); };
 const mini = ([t, i]) => `../f/${t === 'V' ? 'v' : ''}${n3(i)}-640.webp`;
+// segundo plano (pedido dele, 23/12/2026): enquanto a pessoa navega, os proximos videos ja vao chegando. Um por vez, sem disputar com as fotos; economia de dados ligada = nada disso
+const poupa = (navigator.connection || {}).saveData || /2g/.test((navigator.connection || {}).effectiveType || ''), pronto = new Map(), aFazer = []; let ocup = false;
+const traz2 = async () => { if (ocup) return; ocup = true; while (aFazer.length) { const [u, k] = aFazer.shift(); if (k && pronto.has(k)) continue; try { const r = await fetch(u, { priority: 'low' }); const b = await r.blob(); if (k && r.ok) pronto.set(k, URL.createObjectURL(b)); } catch (e) {} } ocup = false; };
+const calma = (f, ms) => { const v = () => setTimeout(f, ms); document.readyState === 'complete' ? v() : addEventListener('load', v); };
+const amostra = k => pronto.get(k) || `../a/${k}.mp4`;
+if (!poupa && !calmo && !G.length) {   // pagina inicial: o 1o video de cada servico; ele sera o 1o video da pagina do servico (BC.quer)
+  const cs = [...document.querySelectorAll('.card[data-v]')].filter(c => c.dataset.v), q = {}; let n = 0;
+  cs.forEach(c => { const v = c.dataset.v.split(' '); q[c.getAttribute('href').replace(/\.html$|\/$/g, '')] = [v[Math.floor(Math.random() * v.length)]]; });
+  try { sessionStorage.bcq = JSON.stringify(q); } catch (e) {}
+  const id = c => q[c.getAttribute('href').replace(/\.html$|\/$/g, '')][0];
+  calma(() => { cs.forEach(c => aFazer.push([`a/${id(c)}.mp4`])); traz2(); }, 700);
+  const T = new Map(), o = new IntersectionObserver(L => L.forEach(x => { const c = x.target; clearTimeout(T.get(c)); if (x.isIntersecting) T.set(c, setTimeout(() => { if (n++ < 3) { o.unobserve(c); aFazer.unshift([`a/${id(c)}.mp4`], [`l/${id(c)}.mp4`]); calma(traz2, 0); } }, 1500)); }), { threshold: .7 }); if (!largo.matches) cs.forEach(c => o.observe(c));
+  cs.forEach(c => c.addEventListener('pointerdown', () => { aFazer.unshift([`a/${id(c)}.mp4`]); traz2(); }, { passive: true }));
+}
+if (G.length && !poupa && !calmo) {   // pagina do servico: as amostras dos 6 proximos videos abaixo da tela
+  const v = () => { const p = G.filter(g => g.dataset.a && !g.hidden && g.getBoundingClientRect().bottom > 0 && !pronto.has(g.dataset.a) && !g.querySelector('video')).slice(0, 6); aFazer.splice(0, aFazer.length, ...p.map(g => [`../a/${g.dataset.a}.mp4`, g.dataset.a])); traz2(); };
+  const ja = window.BC && BC.quer ? BC.quer() : []; if (ja.length) { aFazer.push(...ja.map(k => [`../a/${k}.mp4`, k])); traz2(); }   /* ja veio guardada da pagina inicial: abre sem esperar as fotos */
+  let t = 0; calma(v, 300); addEventListener('scroll', () => { clearTimeout(t); t = setTimeout(v, 250); }, { passive: true });
+}
 if (G.length && !calmo && !(navigator.connection || {}).saveData) {   // amostra muda do resultado, so quando aparece na tela
   const ob = new IntersectionObserver(L => L.forEach(({ target: g, isIntersecting: v }) => {
     let m = g.querySelector('video');
-    if (v && !m) { m = document.createElement('video'); m.muted = m.loop = m.playsInline = true; m.setAttribute('aria-hidden', 'true'); m.onplaying = () => g.classList.add('toca'); m.src = `../a/${g.dataset.a}.mp4`; g.append(m); }
+    if (v && !m) { m = document.createElement('video'); m.muted = m.loop = m.playsInline = true; m.setAttribute('aria-hidden', 'true'); m.onplaying = () => g.classList.add('toca'); m.src = amostra(g.dataset.a); g.append(m); }
     if (m) v ? m.play().catch(() => {}) : m.pause();
   }), { threshold: .35 });
   G.forEach(g => g.dataset.a && ob.observe(g));
@@ -90,29 +110,47 @@ const mus = (() => { const N = 3; let a = null, u = -1; try { u = +(localStorage
   return { nova, para: () => a && a.pause(), segue: () => a && a.src ? toca() : nova() }; })();
 if (lb) {
   const box = document.getElementById('lbc'), tira = document.getElementById('lbt'), D = G.map(g => JSON.parse(g.dataset.g)); let P = 0, K = 0, som = false;
-  // video pronto antes do toque: o que esta parado na tela (e o proximo, dentro da galeria) ja vai baixando; o mesmo elemento e usado ao abrir
-  const pool = new Map(), rede = navigator.connection || {}, folga = !rede.saveData && !/2g|3g/.test(rede.effectiveType || '');
-  const aquece = k => { if (pool.has(k)) return pool.get(k); const m = document.createElement('video'); m.muted = m.playsInline = m.loop = true; m.preload = 'auto'; m.src = `../v/${k}.mp4`; m.load(); pool.set(k, m);
-    for (const [o, x] of pool) { if (pool.size <= 4) break; if (x.isConnected || o === k) continue; pool.delete(o); x.removeAttribute('src'); x.load(); } return m; };
-  if (folga) { const T = new Map(), o = new IntersectionObserver(L => L.forEach(x => { const g = x.target; clearTimeout(T.get(g)); if (x.isIntersecting && !lb.open) T.set(g, setTimeout(() => aquece(g.dataset.a), 900)); }), { threshold: .75 }); G.forEach(g => g.dataset.a && o.observe(g)); }
-  G.forEach(g => g.dataset.a && g.addEventListener('pointerdown', () => aquece(g.dataset.a), { passive: true }));
+  // video pronto antes do toque (23/12/2026). Celular: versao leve (../l/), duas por vez, a que esta na tela primeiro. iPhone ignora o "preload": o video inteiro e guardado no aparelho. Android segura o "preload" na internet movel: o video da um passo mudo, fora da tela, e para, com o comeco ja guardado. Computador: versao alta (../v/)
+  const cel = !largo.matches, ios = /iP(hone|ad|od)/.test(navigator.userAgent) || (/^Mac/.test(navigator.platform) && navigator.maxTouchPoints > 1), pool = new Map(), fila = [], CAB = cel ? 8 : 4, folga = !(navigator.connection || {}).saveData; let indo = 0;
+  const url = k => `../l/${k}.mp4`;   // uma versao so de cada video (23/12/2026): 720x1280, leve, igual aos olhos da pesada
+  const direto = m => { if (!m.src) { m.src = url(m.dataset.k); m.load(); } };
+  const baixa = () => { while (indo < 2 && fila.length) { const k = fila.pop(), m = pool.get(k); if (!m || m.src) continue; indo++;
+    if (!ios) { let f = false; const fim = () => { if (!f) { f = true; indo--; baixa(); } }; m.corta = { abort() {} }; direto(m); m.addEventListener('canplay', fim, { once: true }); m.addEventListener('error', fim, { once: true }); setTimeout(fim, 6000); m.play().then(() => { if (!m.isConnected) m.pause(); }, () => {}); continue; }
+    const c = m.corta = new AbortController();
+    fetch(url(k), { signal: c.signal }).then(r => r.ok ? r.blob() : Promise.reject()).then(b => { if (!m.src && pool.get(k) === m) { m.src = URL.createObjectURL(b); m.load(); } }).catch(() => {}).finally(() => { indo--; baixa(); }); } };
+  const aquece = (k, fundo) => { let m = pool.get(k); if (m) { pool.delete(k); pool.set(k, m); if (cel && !m.src && !m.corta) { const z = fila.indexOf(k); if (z >= 0) fila.splice(z, 1); fila.push(k); baixa(); } return m; }
+    m = document.createElement('video'); m.muted = m.playsInline = m.loop = true; m.preload = 'auto'; m.dataset.k = k; pool.set(k, m);
+    for (const [o, x] of pool) { if (pool.size <= CAB) break; if (x.isConnected || o === k) continue; pool.delete(o); if (x.corta) x.corta.abort(); if (x.src.startsWith('blob:')) URL.revokeObjectURL(x.src); x.removeAttribute('src'); x.load(); }
+    if (cel) { fundo ? fila.unshift(k) : fila.push(k); baixa(); } else direto(m); return m; };
+  // se o video ainda nao chegou, a amostra que ja roda no cartao continua rodando por cima ate ele comecar
+  let volta = null; const cobre = (m, q) => { const g = G[P], k = m.dataset.k; let a = g.dataset.a === k && g.querySelector('video');
+    if (!a || a.readyState < 2) { if (!pronto.has(k)) return; a = document.createElement('video'); a.muted = a.loop = a.playsInline = true; a.setAttribute('aria-hidden', 'true'); a.src = pronto.get(k); a.className = 'am'; q.append(a); a.play().catch(() => {}); volta = () => { volta = null; a.remove(); }; return; }
+    volta = () => { volta = null; a.classList.remove('am'); g.append(a); a.play().catch(() => {}); }; a.classList.add('am'); q.append(a); a.play().catch(() => {}); };
+  const tiraAm = () => { if (volta) volta(); };
+  if (folga) { const T = new Map(), o = new IntersectionObserver(L => L.forEach(x => { const g = x.target; clearTimeout(T.get(g)); if (x.isIntersecting && !lb.open) { let n = 0; const vai = () => { if (g.classList.contains('toca') || ++n > 6) aquece(g.dataset.a); else T.set(g, setTimeout(vai, 300)); }; T.set(g, setTimeout(vai, 300)); } }), { threshold: .6 }); G.forEach(g => g.dataset.a && o.observe(g)); }
+  if (folga && !poupa && window.BC && BC.quer) calma(() => BC.quer().forEach(k => { if (!lb.open && G.some(g => g.dataset.a === k)) aquece(k); }), 0);
+  if (folga && !poupa) { let t = 0; const v = () => { if (lb.open) return; const L = G.filter(g => g.dataset.a && !g.hidden && g.getBoundingClientRect().bottom > 0).slice(0, cel ? 5 : 3); L.forEach(g => { if (!pool.has(g.dataset.a)) aquece(g.dataset.a, true); }); };
+    calma(v, 2000); addEventListener('scroll', () => { clearTimeout(t); t = setTimeout(v, 700); }, { passive: true }); }
+  G.forEach(g => g.dataset.a && g.addEventListener('pointerdown', () => { if (!cel) aquece(g.dataset.a); }, { passive: true }));
   const mostra = () => {
+    tiraAm();
     const it = D[P], [t, i, antes] = it[K], temA = it.some(x => x[2]), q = document.createElement('div'); q.className = 'qd';
     const m = t === 'V' ? aquece(n3(i)) : document.createElement('img');
-    if (t === 'V') { m.autoplay = m.playsInline = m.loop = true; m.muted = true; m.poster = mini(it[K]); if (m.readyState) m.currentTime = 0; m.play().catch(() => {}); if (folga) m.onplaying = () => { m.onplaying = null; const y = it[K + 1] || D[(P + 1) % G.length][0]; if (y[0] === 'V') aquece(n3(y[1])); }; m.onclick = () => { if (m.paused) { m.play(); som && mus.segue(); } else { m.pause(); mus.para(); } }; som && mus.nova(); }
-    else { mus.para(); m.alt = G[P].querySelector('img').alt + (antes ? ', antes' : ''); const g = `../f/${n3(i)}.jpg`; // abre na hora com a miniatura (ja baixada) e troca pela original quando ela chega
+    if (t === 'V') { m.autoplay = m.playsInline = m.loop = true; m.muted = true; m.poster = mini(it[K]); if (m.readyState < 3) for (const x of pool.values()) if (x.corta && !x.src) { x.corta.abort(); x.corta = null; }  /* o tocado tem a internet so para ele */ direto(m); if (m.readyState) m.currentTime = 0; m.play().catch(() => {}); m.onplaying = () => { m.onplaying = null; tiraAm(); if (!folga) return; const y = it[K + 1] || D[(P + 1) % G.length][0]; if (y[0] === 'V') aquece(n3(y[1])); }; m.onclick = () => { if (m.paused) { m.play(); som && mus.segue(); } else { m.pause(); mus.para(); } }; som && mus.nova(); }
+    else { mus.para(); m.alt = G[P].querySelector('img').alt + (antes ? ', antes' : ''); const g = `../f/${n3(i)}.webp`; // abre na hora com a miniatura (ja baixada) e troca pela original quando ela chega
       m.onload = () => { m.onload = null; m.style.width = `min(92vw, calc(var(--lh) * ${m.naturalWidth / m.naturalHeight}))`; const x = new Image(); x.src = g; x.decode().then(() => { m.src = g; }, () => { m.src = g; }); }; m.src = mini(it[K]); }
-    q.append(m);
+    q.append(m); if (t === 'V' && m.readyState < 3) cobre(m, q);
     if (temA) { const r = document.createElement('span'); r.className = 'et' + (antes ? ' a' : ''); r.textContent = antes ? 'Antes' : 'Resultado'; q.append(r); }
     if (t === 'V') { const b = document.createElement('button'); b.type = 'button'; b.className = 'som'; const w = () => b.textContent = som ? 'Desligar a música' : 'Ligar a música'; w(); b.onclick = () => { som = !som; som ? mus.nova() : mus.para(); m.play(); w(); }; q.append(b); }
     box.replaceChildren(q);
     tira.replaceChildren(...(it.length < 2 ? [] : it.map((x, k) => { const b = document.createElement('button'); b.type = 'button'; b.className = (k === K ? 'on' : '') + (x[0] === 'V' ? ' v' : ''); b.setAttribute('aria-label', `${x[2] ? 'Antes' : x[0] === 'V' ? 'Vídeo' : 'Foto'} ${k + 1} de ${it.length}`); const im = document.createElement('img'); im.src = mini(x); im.alt = ''; b.append(im); if (x[2]) { const s = document.createElement('span'); s.textContent = 'Antes'; b.append(s); } b.onclick = () => { K = k; mostra(); }; return b; })));
     const on = tira.querySelector('.on'); if (on) tira.scrollLeft = on.offsetLeft - tira.clientWidth / 2 + 30;
   };
-  const nav = d => { K += d; if (K < 0) { P = (P - 1 + G.length) % G.length; K = D[P].length - 1; } else if (K >= D[P].length) { P = (P + 1) % G.length; K = 0; } mostra(); };
+  const vai = d => { do P = (P + d + G.length) % G.length; while (G[P].hidden); };   // anda so pelo tipo escolhido
+  const nav = d => { K += d; if (K < 0) { vai(-1); K = D[P].length - 1; } else if (K >= D[P].length) { vai(1); K = 0; } mostra(); };
   G.forEach((g, i) => g.onclick = e => { if (e.ctrlKey || e.metaKey) return; e.preventDefault(); P = i; K = Math.max(0, D[i].findIndex(x => x[0] === 'V' && n3(x[1]) === g.dataset.a)); mostra(); lb.showModal(); });
   lb.querySelector('.f').onclick = () => lb.close(); lb.querySelector('.p').onclick = () => nav(-1); lb.querySelector('.n').onclick = () => nav(1);
-  lb.onclick = e => { if (e.target === lb || e.target === box) lb.close(); }; lb.onclose = () => { if (!lb.open) { mus.para(); box.replaceChildren(); } };
+  lb.onclick = e => { if (e.target === lb || e.target === box) lb.close(); }; lb.onclose = () => { if (!lb.open) { tiraAm(); mus.para(); box.replaceChildren(); } };
   document.addEventListener('visibilitychange', () => { const m = box.querySelector('video'); if (document.hidden) mus.para(); else if (som && lb.open && m && !m.paused) mus.segue(); });
   lb.onkeydown = e => { if (e.key === 'ArrowRight') nav(1); if (e.key === 'ArrowLeft') nav(-1); };
   let x0 = null; box.addEventListener('touchstart', e => x0 = e.touches.length === 1 ? e.touches[0].clientX : null, { passive: true });
@@ -158,7 +196,7 @@ if (fc && !largo.matches) {
   b.onclick = () => { na = true; des = null; vai(); }; fc.addEventListener('playing', () => { b.hidden = true; });
   if (calmo) { b.hidden = false; } else {
     document.addEventListener('visibilitychange', () => { if (na) vai(); });
-    if (!(navigator.connection && navigator.connection.saveData)) { const cedo = () => setTimeout(() => { if (!na) vai(); }, 1200); document.readyState === 'complete' ? cedo() : addEventListener('load', cedo); }
+    if (!(navigator.connection && navigator.connection.saveData)) { let q = 0; const cedo = () => setTimeout(() => { if (na) return; if ((ocup || aFazer.length) && ++q < 10) cedo(); else vai(); }, 1200);  /* depois das amostras dos servicos, no maximo 12 s */ document.readyState === 'complete' ? cedo() : addEventListener('load', cedo); }
     new IntersectionObserver(L => { na = L.at(-1).isIntersecting; na ? vai() : fc.pause(); }, { rootMargin: '350px 0px' }).observe(fc);  // comeca um pouco antes de aparecer
   }
 }
@@ -214,7 +252,7 @@ try { (() => {
     const poe = () => { const s = document.createElement('script'); s.async = true; s.src = 'https://connect.facebook.net/en_US/fbevents.js'; document.head.append(s); }, vai = () => setTimeout(poe, 1500); document.readyState === 'complete' ? vai() : addEventListener('load', vai); }
   const META = { clique_whatsapp: 'Contact', abriu_servico: 'ViewContent' };
   const m = (nome, d) => { d = { pagina: serv, ...d }; if (L.length < 2000) L.push([nome, d]); if (id) gtag('event', nome, { ...d, transport_type: 'beacon' }); if (px && META[nome]) fbq('track', META[nome], { content_name: d.servico || '' }); };
-  const num = u => { const x = (u || '').match(/(\d{3})(?:-\d+)?\.(?:jpg|webp|mp4)/); return x ? String(+x[1]) : undefined; };
+  const num = u => { const x = (u || '').match(/(\d{3,4})(?:-\d+)?\.(?:jpg|webp|mp4)/); return x ? String(+x[1]) : undefined; };
   // cronometro que so anda com a tela aberta
   const R = new Set(), rel = () => { const r = { t: 0, i: 0, on: false, liga() { if (!r.on) { r.on = true; if (!document.hidden) r.i = agora(); } }, para() { if (r.on && r.i) r.t += agora() - r.i; r.on = false; r.i = 0; }, tira() { const on = r.on; r.para(); const t = r.t; r.t = 0; if (on) r.liga(); return t; } }; R.add(r); return r; };
   const visita = rel(); visita.liga();
@@ -240,7 +278,7 @@ try { (() => {
   addEventListener('scroll', () => { maxR = Math.max(maxR, (scrollY + innerHeight) / document.documentElement.scrollHeight); }, { passive: true });
   // aberto em tela cheia: quanto tempo em cada foto; de cada video, segundos vistos e ate onde foi
   const cx = document.getElementById('lbc'); let at = null; const larga = () => { if (!at) return; const a = at; at = null; a.r.para(); R.delete(a.r); if (a.r.t < 500) return; if (a.v) { a.fim(); m('viu_video', { video: a.k, segundos: seg(a.visto * 1000), duracao: Math.round(a.dur), porcento: a.dur ? Math.min(100, Math.round(a.max / a.dur * 100)) : 0, repetiu: a.voltas }); } else m('viu_foto_grande', { foto: a.k, segundos: seg(a.r.t) }); };
-  if (cx) new MutationObserver(() => { larga(); const v = cx.querySelector('video'), i = v || cx.querySelector('img'); if (!i) return; const a = at = { r: rel(), v, k: num(i.src) || num(i.currentSrc), visto: 0, max: 0, voltas: 0, dur: 0 }; a.r.liga(); [...fotos.values()].forEach(r => r.para());
+  if (cx) new MutationObserver(() => { larga(); const v = cx.querySelector('video'), i = v || cx.querySelector('img'); if (!i) return; const a = at = { r: rel(), v, k: i.dataset.k ? String(+i.dataset.k) : num(i.src) || num(i.currentSrc), visto: 0, max: 0, voltas: 0, dur: 0 }; a.r.liga(); [...fotos.values()].forEach(r => r.para());
     if (v) { let u = v.currentTime; const tk = () => { if (at !== a) return; const c = v.currentTime, d = c - u; if (d > 0 && d < 1.5) a.visto += d; if (d < -.5) { a.voltas++; a.max = v.duration || a.max; } a.max = Math.max(a.max, c); a.dur = v.duration || a.dur; u = c; }; v.addEventListener('timeupdate', tk); a.fim = () => v.removeEventListener('timeupdate', tk); } }).observe(cx, { childList: true });
   // saiu da tela (fechou, trocou de aplicativo ou de pagina): fecha a conta
   const fecha = () => { R.forEach(r => { if (r.on && r.i) { r.t += agora() - r.i; r.i = 0; } }); const t = visita.t; visita.t = 0; if (t < 300) return; if (fotos.manda) fotos.manda(); partes.forEach((r, s) => { const x = r.tira(); if (x >= 1000) m('viu_parte', { parte: s.id || s.className.split(' ')[0], segundos: seg(x) }); });
