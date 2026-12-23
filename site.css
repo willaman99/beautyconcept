@@ -233,3 +233,5 @@ section.fach{padding:56px 0 0}.fach .let{display:block;aspect-ratio:4/5;margin-t
 .mas h3{grid-column:1/-1;font-weight:400;font-size:clamp(27px,3vw,36px);line-height:1.1;margin:40px 0 6px}.mas h3:first-of-type{margin-top:12px}.mas h3 span{font:400 13px Montserrat,sans-serif;color:var(--mut);margin-left:10px}.mas [hidden]{display:none!important}
 @media(max-width:800px){.tipos{--hd:63px}.mas h3{margin-top:30px}}
 @media(min-width:801px){.tipos{--hd:108px;flex-wrap:wrap;justify-content:center}}
+footer .priv{margin-top:14px;font-size:13px}footer .priv a{display:inline-block;padding:12px 4px;text-decoration:underline;text-underline-offset:3px}
+.privt{max-width:720px;margin:0 auto;padding:10px 6vw 70px}.privt h2{font-size:27px;line-height:1.2;margin:34px 0 8px}.privt p{font-size:16px;line-height:1.7}.privt a{text-decoration:underline}.privt .mut{margin-top:30px;font-size:14px}
